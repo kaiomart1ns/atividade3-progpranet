@@ -1,59 +1,52 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const Curso = require("../models/Curso");
+const CursoController = require('../controllers/cursoController');
 
-router.get("/", async (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const cursos = await Curso.findAll();
+    const cursos = await CursoController.listar();
     res.json(cursos);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erro ao listar cursos." });
+    res.status(500).json({ erro: 'Erro ao listar cursos' });
   }
 });
 
-router.get("/:id", async (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const curso = await Curso.findByPk(req.params.id);
-    if (!curso) return res.status(404).json({ error: "Curso não encontrado." });
+    const cursos = await CursoController.listar(); // pega todos
+    const curso = cursos.find(c => c.id == req.params.id); // filtra pelo ID
+    if (!curso) return res.status(404).json({ erro: 'Curso não encontrado' });
     res.json(curso);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erro ao buscar curso." });
+    res.status(500).json({ erro: 'Erro ao buscar curso' });
   }
 });
 
-router.post("/", async (req, res) => {
+router.post('/', async (req, res) => {
   try {
-    const curso = await Curso.create(req.body);
-    res.status(201).json(curso);
+    const novoCurso = await CursoController.criar(req.body);
+    res.status(201).json(novoCurso);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Erro ao criar curso." });
+    res.status(500).json({ erro: 'Erro ao criar curso' });
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put('/:id', async (req, res) => {
   try {
-    const curso = await Curso.findByPk(req.params.id);
-    if (!curso) return res.status(404).json({ error: "Curso não encontrado." });
-    await curso.update(req.body);
-    res.json(curso);
+    const cursoAtualizado = await CursoController.atualizar(req.params.id, req.body);
+    res.json(cursoAtualizado);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erro ao atualizar curso." });
+    res.status(500).json({ erro: 'Erro ao atualizar curso' });
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
-    const curso = await Curso.findByPk(req.params.id);
-    if (!curso) return res.status(404).json({ error: "Curso não encontrado." });
-    await curso.destroy();
-    res.json({ message: "Curso deletado com sucesso." });
+    const resultado = await CursoController.deletar(req.params.id);
+    res.json(resultado);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erro ao deletar curso." });
+    res.status(500).json({ erro: 'Erro ao deletar curso' });
   }
 });
 

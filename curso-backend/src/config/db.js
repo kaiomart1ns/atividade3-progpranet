@@ -1,9 +1,10 @@
-const { Sequelize } = require("sequelize");
+const mysql = require("mysql2/promise");
 
-const sequelize = new Sequelize("curso_store", "root", "", {
+const pool = mysql.createPool({
   host: "localhost",
-  dialect: "mysql",
-  logging: false
+  user: "root",      
+  password: "",       
+  database: "curso_db"
 });
 
-module.exports = sequelize;
+module.exports = pool;
